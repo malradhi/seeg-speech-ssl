@@ -1,6 +1,6 @@
-# How much labelled speech does a new patient need?
+# Label-efficient speech decoding from stereo-EEG
 
-**Self-supervised pretraining within and across patients for stereo-EEG speech decoding**
+**Self-supervised pretraining within and across patients**
 
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
@@ -9,9 +9,8 @@
 
 Code, pre-specified design documents, analysis scripts and per-run results for the article
 
-> M S Al-Radhi, Ş Cengizli, S Memon and M Verwoert. *How much labelled speech does a new patient need?
-> Self-supervised pretraining within and across patients for stereo-EEG speech decoding.*
-> Submitted to the *Journal of Neural Engineering* (2026).
+> M S Al-Radhi, Ş Cengizli, S Memon and M Verwoert. *Label-efficient speech decoding from stereo-EEG: Self-supervised pretraining within and across patients.*
+> Manuscript under review, 2026.
 
 Speech decoders for stereo-electroencephalography (sEEG) must be calibrated anew for every patient, from the
 little labelled speech that a clinical monitoring session provides. The study asks whether self-supervised
@@ -34,8 +33,8 @@ labelled recording:
 2. Pretraining on the labelled windows alone gave the Transformer 63% to 95% of this gain, so little or no extra
    recording is needed.
 3. Pooled and leave-one-out pretraining across patients, and a six times larger population model, never beat
-   own-patient pretraining; frozen features of the foundation model BrainBERT trailed it by 0.10 to 0.31 in
-   correlation.
+   own-patient pretraining, and pooling all 30 patients was worse at the two smallest budgets; frozen features of
+   the foundation model BrainBERT trailed it by 0.10 to 0.31 in correlation.
 4. A reference that knew only when the participant spoke correlated better with the true spectrogram than every
    decoder.
 5. Within speech, the decoders captured loudness more than spectral shape and produced no intelligible audio,
@@ -85,7 +84,7 @@ seeg-speech-ssl/
 ├── docs/                 design documents of the six stages, and the guide to running the study
 ├── paper/
 │   ├── figures/          Figures 1–6 of the article
-│   ├── tables/           Table 2 of the article
+│   ├── tables/           Table 5 of the article (key comparisons)
 │   └── supplement/       result tables of the supplementary material
 ├── results/
 │   ├── stats/            statistical outputs used in the article (JSON)
@@ -143,7 +142,7 @@ python make_figures.py ../../results out
 python make_fig1.py out
 cd ../..
 
-# Table 2, and the result tables of the supplementary material (S3-S22)  ->  paper/supplement/tables/
+# Table 5 (key comparisons), and the result tables of the supplementary material (S3-S22)  ->  paper/supplement/tables/
 python paper/tables/make_table2.py results/stats
 cd paper/supplement && sh build.sh && cd ../..
 
@@ -220,13 +219,12 @@ lag stacking, masks, equal step budgets, the linear baselines, the metrics and t
 If you use this code or the released results, please cite the article (details will be updated on publication):
 
 ```bibtex
-@article{AlRadhi2026seeg,
-  author  = {Al-Radhi, Mohammed Salah and Cengizli, {\c{S}}evval and Memon, Saifullah and Verwoert, Maxime},
-  title   = {How much labelled speech does a new patient need? Self-supervised pretraining within and across
-             patients for stereo-{EEG} speech decoding},
-  journal = {Journal of Neural Engineering},
-  year    = {2026},
-  note    = {Submitted}
+@unpublished{AlRadhi2026seeg,
+  author = {Al-Radhi, Mohammed Salah and Cengizli, {\c{S}}evval and Memon, Saifullah and Verwoert, Maxime},
+  title  = {Label-efficient speech decoding from stereo-{EEG}: Self-supervised pretraining within and
+            across patients},
+  year   = {2026},
+  note   = {Manuscript under review}
 }
 ```
 

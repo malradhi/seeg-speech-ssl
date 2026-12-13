@@ -32,7 +32,7 @@ def sgn(x, nd=3):
 
 
 def d100(x):
-    """A difference in r (or in accuracy) in hundredths, one decimal, as in table 2 of the article."""
+    """A difference in r (or in accuracy) in hundredths, one decimal, as in Table 5 of the article."""
     if x is None or (isinstance(x, float) and math.isnan(x)):
         return "--"
     v = round(100 * x, 1)
@@ -179,7 +179,7 @@ w("\\bottomrule\\end{tabular}\\end{table}")
 w("% ---- Long table of tests: own-patient pretraining")
 longtable_tests(
     "Own-patient pretraining: mean paired differences (A minus B) over 30 participants in hundredths of r "
-    "($\\Delta r \\times 100$, as in table~2 of the article; +1.3 is a difference of +0.013 in correlation), with the "
+    "($\\Delta r \\times 100$, as in Table~5 of the article; +1.3 is a difference of +0.013 in correlation), with the "
     "bootstrap 95\\% confidence interval in the same units, the number of participants with a positive difference ($n_+$) "
     "and the Holm-corrected two-sided Wilcoxon $p$ within the family shown (budgets listed). Seven learning rates unless stated.",
     "tab:s-tests-own",
@@ -204,10 +204,10 @@ longtable_tests(
 
 w("% ---- tests: other patients and BrainBERT")
 longtable_tests(
-    "Other patients' data and BrainBERT: paired differences as in table~\\ref{tab:s-tests-own}. Cross-patient rows use "
+    "Other patients' data and BrainBERT: paired differences as in Table~\\ref{tab:s-tests-own}. Cross-patient rows use "
     "four learning rates for both arms; leave-one-out, number-of-patients and large-model rows use seeds 1--3. For H7 "
     "the non-inferiority criterion is the one-sided 95\\% lower bound against the margin of $-0.5$ ($-0.005$ in r; "
-    "table~\\ref{tab:s-noninf}).",
+    "Table~\\ref{tab:s-noninf}).",
     "tab:s-tests-cross",
     [("Pooled (30 patients) vs own-patient (H5)", "2", "H5_pooled_vs_ssl"),
      ("Pooled (30 patients) vs supervised (H5)", "2", "H5_pooled_vs_sup"),
@@ -231,8 +231,8 @@ longtable_tests(
 
 w("% ---- tests: fine-tuning")
 longtable_tests(
-    "Fine-tuning: paired differences as in table~\\ref{tab:s-tests-own}; seven learning rates (H16 as first run used six; "
-    "table~\\ref{tab:s-lr}).",
+    "Fine-tuning: paired differences as in Table~\\ref{tab:s-tests-own}; seven learning rates (H16 as first run used six; "
+    "Table~\\ref{tab:s-lr}).",
     "tab:s-tests-ft",
     [("Transformer: LP-FT vs plain fine-tuning (H16)", "4b", "R2_H16_lpft_ssl_vs_ssl_7"),
      ("GRU: LP-FT vs plain fine-tuning (H16)", "4b", "R2_H16_lpft_gru_ssl_vs_gru_ssl_7"),
@@ -267,7 +267,7 @@ w("\\bottomrule\\end{tabular}\\end{table}")
 w("% ---- non-inferiority")
 w("\\begin{table}[htbp]\\centering\\small")
 w("\\caption{H7 non-inferiority of leave-one-out pretraining with adaptation against own-patient pretraining (overall r; "
-  "seeds 1--3), in hundredths of r as in table~\\ref{tab:s-tests-own}; margin $-0.5$ ($-0.005$ in r). Non-inferior if the "
+  "seeds 1--3), in hundredths of r as in Table~\\ref{tab:s-tests-own}; margin $-0.5$ ($-0.005$ in r). Non-inferior if the "
   "one-sided 95\\% lower bound exceeds the margin.}")
 w("\\label{tab:s-noninf}")
 w("\\begin{tabular}{@{}lrrl@{}}\\toprule Labels & $\\Delta$ & Lower 95\\% bound & Non-inferior \\\\ \\midrule")
@@ -281,7 +281,7 @@ w("\\bottomrule\\end{tabular}\\end{table}")
 w("% ---- dose")
 w("\\begin{table}[htbp]\\centering\\small")
 w("\\caption{Gain in overall r over supervised training of the same architecture by the amount of the participant's own "
-  "unlabelled data used for pretraining, in hundredths of r as in table~\\ref{tab:s-tests-own} (seeds 1--3; seven learning "
+  "unlabelled data used for pretraining, in hundredths of r as in Table~\\ref{tab:s-tests-own} (seeds 1--3; seven learning "
   "rates). Labelled windows = self-pretraining.}")
 w("\\label{tab:s-dose}")
 w("\\begin{tabular}{@{}llrrrrr@{}}\\toprule Decoder & Labels & Labelled windows & 12.5\\% & 25\\% & 50\\% & 100\\% \\\\ \\midrule")
@@ -417,7 +417,7 @@ w("\\bottomrule\\end{tabular}\\end{table}")
 
 w("% ---- without P30")
 longtable_tests(
-    "Key comparisons repeated without P30 ($N = 29$), as in tables~\\ref{tab:s-tests-own}--\\ref{tab:s-tests-ft} "
+    "Key comparisons repeated without P30 ($N = 29$), as in Tables~\\ref{tab:s-tests-own}--\\ref{tab:s-tests-ft} "
     "(differences in hundredths of r).",
     "tab:s-n29",
     [("Transformer: pretrained vs supervised", "4b", "R2_ssl7_vs_sup7_all"),
@@ -522,7 +522,7 @@ w("\\bottomrule\\end{tabular}\\end{table}")
 w("\\begin{small}")
 w("\\begin{longtable}{@{}rlrr@{}}")
 w("\\caption{Identification comparisons: mean paired differences in pairwise accuracy (A minus B) in percentage points "
-  "(accuracy $\\times$ 100, as in table~2 of the article), with bootstrap 95\\% confidence interval in the same units, $n_+$ "
+  "(accuracy $\\times$ 100, as in Table~5 of the article), with bootstrap 95\\% confidence interval in the same units, $n_+$ "
   "and Holm-corrected two-sided Wilcoxon $p$ across the budgets listed. Five seeds.}"
   "\\label{tab:s-ident-tests}\\\\")
 hdr1 = "\\toprule Labels & $\\Delta$ [95\\% CI] & $n_+$ & $p_{\\mathrm{Holm}}$ \\\\ \\midrule"

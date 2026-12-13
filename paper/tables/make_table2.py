@@ -1,4 +1,6 @@
-"""Table 2 of the article (key pre-specified comparisons) from the saved statistical outputs.
+"""Table 5 of the article (key pre-specified comparisons) from the saved statistical outputs.
+
+The script keeps the name it had when this table was Table 2 of an earlier version of the manuscript.
 
 Usage: python make_table2.py <stats dir> [out .tex]
 

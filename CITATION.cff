@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code or the released results, please cite the article below."
-title: "seeg-speech-ssl: self-supervised pretraining within and across patients for stereo-EEG speech decoding"
+title: "seeg-speech-ssl: label-efficient speech decoding from stereo-EEG with self-supervised pretraining within and across patients"
 type: software
 version: 1.0.0
 license: MIT
@@ -28,9 +28,10 @@ keywords:
   - self-supervised learning
   - masked pretraining
   - label efficiency
+  - cross-subject transfer
 preferred-citation:
-  type: article
-  title: "How much labelled speech does a new patient need? Self-supervised pretraining within and across patients for stereo-EEG speech decoding"
+  type: unpublished
+  title: "Label-efficient speech decoding from stereo-EEG: Self-supervised pretraining within and across patients"
   authors:
     - family-names: Al-Radhi
       given-names: Mohammed Salah
@@ -40,6 +41,5 @@ preferred-citation:
       given-names: Saifullah
     - family-names: Verwoert
       given-names: Maxime
-  journal: "Journal of Neural Engineering"
   year: 2026
-  notes: "Submitted"
+  notes: "Manuscript under review"

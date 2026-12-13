@@ -29,7 +29,7 @@ for name in ("config.json", "pytorch_model.bin"):
         print(f"{name}: present ({out.stat().st_size / 1e6:.1f} MB)")
         continue
     tmp = out.with_suffix(out.suffix + ".part")
-    req = urllib.request.Request(base + name, headers={"User-Agent": "ieeg-ssl-jne/1.0"})
+    req = urllib.request.Request(base + name, headers={"User-Agent": "seeg-speech-ssl/1.0"})
     with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as fh:
         while True:
             chunk = r.read(1 << 20)

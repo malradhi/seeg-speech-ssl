@@ -11,7 +11,7 @@ unzip results/analysis_outputs.zip -d results/
 |---|---|---|
 | Figure 1 (study design) | `figures/make_fig1.py` | `python make_fig1.py out` |
 | Figures 2–6 | `figures/make_figures.py` | `python make_figures.py ../../results out` |
-| Table 2 (key comparisons) | `tables/make_table2.py` | `python make_table2.py ../../results/stats` |
+| Table 5 (key comparisons) | `tables/make_table2.py` | `python make_table2.py ../../results/stats` |
 | Supplementary tables S3–S22 | `supplement/make_supp_tables.py` | `sh build.sh` |
 
 * `figures/figdata.py` builds the participant-level data exactly as in the pre-specified analyses (learning
@@ -19,5 +19,5 @@ unzip results/analysis_outputs.zip -d results/
   and is shared by the figure and table scripts.
 * Figures are written as PDF (vector) and PNG; the supplementary tables as LaTeX (`supp_tables.tex`, and one
   file per table in `supplement/tables/`).
-* Differences in the tables are given in hundredths of r (difference × 100), as in Table 2 of the article.
+* Differences in the tables are given in hundredths of r (difference × 100), as in Table 5 of the article.
 * Recordings and spectrograms shown in Figure 1 are illustrative.
