@@ -9,9 +9,8 @@
 
 Code, pre-specified design documents, analysis scripts and per-run results for the article
 
-> M S Al-Radhi, Ş Cengizli, S Memon and M Verwoert. *How much labelled speech does a new patient need?
-> Self-supervised pretraining within and across patients for stereo-EEG speech decoding.*
-> Submitted to the *Journal of Neural Engineering* (2026).
+> M S Al-Radhi, Ş Cengizli, S Memon and M Verwoert. *Label-efficient speech decoding from stereo-EEG: Self-supervised pretraining within and across patients.*
+> Manuscript under review, 2026.
 
 Speech decoders for stereo-electroencephalography (sEEG) must be calibrated anew for every patient, from the
 little labelled speech that a clinical monitoring session provides. The study asks whether self-supervised
