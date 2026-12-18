@@ -294,7 +294,7 @@ w("\\bottomrule\\end{tabular}\\end{table}")
 w("% ---- label efficiency")
 w("\\begin{table}[htbp]\\centering\\small")
 w("\\caption{Label-equivalent factor (median over participants, bootstrap 95\\% confidence interval): the supervised budget "
-  "that reaches the pretrained decoder's score, divided by the budget used. Descriptive (specified after Phases 1--4).}")
+  "that reaches the pretrained decoder's score, divided by the budget used. Descriptive (specified after stages 1--4).}")
 w("\\label{tab:s-labeleq}")
 w("\\begin{tabular}{@{}llrrr@{}}\\toprule Metric & Decoder & 25\\% & 10\\% & 5\\% \\\\ \\midrule")
 for met, ml in (("r_mean", "Overall r"), ("r_speech", "Within-speech r")):
@@ -519,6 +519,8 @@ for v, vl in (("k16", "16 frames"), ("k64", "64 frames"), ("strict", "Stricter s
     w(f"{'Sensitivity' if v == 'k16' else ''} & {vl} & " + " & ".join(f"{A[f]['mean']:.3f} ({pvc(A[f]['p_holm'])})" for f in BUD) + " \\\\")
 w("\\bottomrule\\end{tabular}\\end{table}")
 
+# print Tables S19 and S20 before the long Table S21
+w("\\FloatBarrier")
 w("\\begin{small}")
 w("\\begin{longtable}{@{}rlrr@{}}")
 w("\\caption{Identification comparisons: mean paired differences in pairwise accuracy (A minus B) in percentage points "

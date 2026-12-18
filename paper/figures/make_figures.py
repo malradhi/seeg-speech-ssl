@@ -13,6 +13,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -283,49 +284,109 @@ fig.tight_layout(w_pad=1.0)
 save(fig, "fig5_what_is_decoded")
 
 # =========================== Figure 6: identification ===================================
-fig, axes = plt.subplots(1, 3, figsize=(W_FULL, 5.9 * CM), gridspec_kw={"width_ratios": [1.25, 1, 1]})
-ax = axes[0]
-for c, col, ls, mk, mfc, lab, sh in (("gru", ORANGE, "--", "s", "white", "GRU, supervised", 0.94),
-                                     ("gru_ssl", ORANGE, "-", "s", None, "GRU, pretrained", 0.98),
-                                     ("lpft_gru_ssl", VIOLET, "-", "o", None, "GRU, pretrained, LP-FT", 1.02),
-                                     ("ridge", INK2, "-", "D", "white", "Ridge regression", 1.06),
-                                     ("bb_best_gru", AQUA, "-", "^", None, "BrainBERT, GRU readout", 1.10)):
-    curve(ax, iwide(D, "full_pairwise", c), XT, col, ls, mk, mfc, lab, 1.0, lw=1.2, err=False)
-ax.axhline(0.5, color=INK, lw=0.8, ls=":")
-ax.text(1.15, 0.502, "chance", fontsize=6.5, color=INK2, va="bottom", ha="right")
-budget_axis(ax)
-ax.set_ylabel("Pairwise identification accuracy")
-ax.set_title("Which segment was spoken?", loc="left")
-ax.set_ylim(0.49, 0.64)
-ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=2, fontsize=6.3, handlelength=2.2,
-          columnspacing=0.8)
-panel_label(ax, "(a)", -0.2)
+# (a) decoder x label budget heatmap, (b) per-participant 5% vs 100% by task group,
+# (c) full spectrogram vs spectral shape vs loudness by label budget.
+fig = plt.figure(figsize=(W_FULL * 1.08, 6.6 * CM))
+gs = fig.add_gridspec(1, 3, width_ratios=[1.30, 1.30, 0.95], wspace=0.50)
 
-ax = axes[1]
-for task, ls, mk, lab in (("sentences", "-", "o", "Sentences"), ("unique_words", "--", "s", "Unique words"),
-                          ("repeated_words", ":", "^", "Repeated words")):
+# ---- (a) decoder x label budget heatmap of mean pairwise accuracy -----------------------
+ax = fig.add_subplot(gs[0])
+rows = [("lpft_gru_ssl", "GRU, pretrained, LP-FT"), ("gru_ssl", "GRU, pretrained"),
+        ("gru", "GRU, supervised"), ("ridge", "Ridge regression"), ("bb_best_gru", "BrainBERT, GRU readout")]
+M = np.array([[iwide(D, "full_pairwise", c)[f].mean() for f in XT] for c, _ in rows])
+cmap = LinearSegmentedColormap.from_list("seq", ["#f6f5f1", "#d9d7cf", "#9b998f", "#4f4d47", "#262522"])
+vmin, vmax = 0.50, 0.62
+im = ax.imshow(M, cmap=cmap, vmin=vmin, vmax=vmax, aspect="auto")
+for i in range(M.shape[0]):
+    for j in range(M.shape[1]):
+        v = M[i, j]
+        ax.text(j, i, f"{v:.3f}", ha="center", va="center", fontsize=6.3,
+                color="white" if (v - vmin) / (vmax - vmin) > 0.55 else INK)
+ax.set_xticks(range(len(XT)))
+ax.set_xticklabels(XTL)
+ax.set_yticks(range(len(rows)))
+ax.set_yticklabels([r[1] for r in rows])
+ax.set_xlabel("Labelled training data (%)")
+ax.tick_params(length=0)
+ax.grid(False)
+for s in ax.spines.values():
+    s.set_visible(False)
+ax.set_xticks(np.arange(-0.5, len(XT)), minor=True)
+ax.set_yticks(np.arange(-0.5, len(rows)), minor=True)
+ax.grid(which="minor", color="white", lw=1.2)
+ax.tick_params(which="minor", length=0)
+ax.set_title("Which segment was spoken?", loc="left")
+cb = fig.colorbar(im, ax=ax, orientation="horizontal", fraction=0.06, pad=0.20, aspect=22)
+cb.set_label("Mean pairwise accuracy (chance 0.5)", fontsize=6.5)
+cb.ax.tick_params(labelsize=6.2, length=2)
+cb.outline.set_linewidth(0.4)
+cb.set_ticks([0.50, 0.53, 0.56, 0.59, 0.62])
+panel_label(ax, "(a)", -0.72)
+
+# ---- (b) per participant, 5% and 100% labels, by task group ------------------------------
+ax = fig.add_subplot(gs[1])
+tasks = [("sentences", "Sentences"), ("unique_words", "Unique\nwords"), ("repeated_words", "Repeated\nwords")]
+rng = np.random.default_rng(3)
+pos_lo, pos_hi = [], []
+for k, (task, lab) in enumerate(tasks):
     ps = list(D.task_of[D.task_of == task].index)
     W = iwide(D, "full_pairwise", "gru_ssl", ps)
-    m = curve(ax, W, XT, INK2, ls, mk, "white" if task != "sentences" else INK2, lab, 1.0, lw=1.2)
-    ax.text(1.32, m[-1], lab, fontsize=6.4, va="center", color=INK2)
-ax.axhline(0.5, color=INK, lw=0.8, ls=":")
-budget_axis(ax)
-ax.set_xlim(0.04, 1.25)
+    x0, x1 = k - 0.2, k + 0.2
+    pos_lo.append(x0)
+    pos_hi.append(x1)
+    for p in ps:
+        ax.plot([x0, x1], [W.loc[p, 0.05], W.loc[p, 1.0]], color=ORANGE, alpha=0.30, lw=0.6, zorder=2)
+    ax.scatter(np.full(len(ps), x0), W[0.05], s=8, facecolor="white", edgecolor=ORANGE, lw=0.7, zorder=3)
+    ax.scatter(np.full(len(ps), x1), W[1.0], s=8, color=ORANGE, lw=0, zorder=3)
+    means = []
+    for x, f, fc in ((x0 - 0.12, 0.05, "white"), (x1 + 0.12, 1.0, INK)):
+        m = W[f].mean()
+        means.append(m)
+        lo, hi = ci95(W[f].dropna().values)
+        ax.errorbar(x, m, yerr=[[m - lo], [hi - m]], color=INK, marker="o", mfc=fc, mec=INK, mew=0.8,
+                    ms=3.8, elinewidth=0.8, capsize=0, zorder=4)
+    ax.plot([x0 - 0.12, x1 + 0.12], means, color=INK, lw=0.9, zorder=3)
+ax.axhline(0.5, color=INK, lw=0.8, ls=":", zorder=1)
+ax.set_xticks(pos_lo + pos_hi)
+ax.set_xticklabels(["5"] * 3 + ["100"] * 3, fontsize=6.5)
+for k, (_, lab) in enumerate(tasks):
+    ax.text(k, -0.11, lab, transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=7)
+ax.set_xlim(-0.65, 2.65)
+ax.set_ylim(0.36, 0.96)
+ax.set_yticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
+ax.text(1.0, -0.255, "Labelled training data (%), by task", transform=ax.get_xaxis_transform(), ha="center",
+        va="top", fontsize=7.5)
+ax.grid(axis="x", visible=False)
+ax.set_ylabel("Pairwise identification accuracy")
 ax.set_title("By task (GRU, pretrained)", loc="left")
-ax.set_ylim(0.46, 0.70)
-panel_label(ax, "(b)", -0.24)
+panel_label(ax, "(b)", -0.26)
 
-ax = axes[2]
-for kind, ls, mk, lab in (("full_pairwise", "-", "o", "Full spectrogram"), ("shape_pairwise", "--", "s", "Shape only"),
-                          ("loudness_pairwise", ":", "^", "Loudness only")):
-    W = iwide(D, kind, "lpft_gru_ssl")
-    m = curve(ax, W, XT, VIOLET, ls, mk, "white" if kind != "full_pairwise" else VIOLET, lab, 1.0, lw=1.2)
-ax.axhline(0.5, color=INK, lw=0.8, ls=":")
-budget_axis(ax)
-ax.set_title("What carries it (LP-FT)", loc="left")
-ax.set_ylim(0.49, 0.64)
-ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=1, fontsize=6.3, handlelength=2.4)
-panel_label(ax, "(c)", -0.24)
-fig.tight_layout(w_pad=1.0)
+# ---- (c) full spectrogram vs spectral shape vs loudness, dot plot by budget ---------------
+ax = fig.add_subplot(gs[2])
+kinds = [("full_pairwise", "Full spectrogram", "o", VIOLET, VIOLET, -0.2),
+         ("shape_pairwise", "Shape only", "s", "white", VIOLET, 0.0),
+         ("loudness_pairwise", "Loudness only", "^", "white", MUTED, 0.2)]
+order = XT[::-1]
+for i, f in enumerate(order):
+    vals = [iwide(D, k, "lpft_gru_ssl")[f].mean() for k, *_ in kinds]
+    for (k, lab, mk, fc, ec, dy), m in zip(kinds, vals):
+        W = iwide(D, k, "lpft_gru_ssl")
+        lo, hi = ci95(W[f].dropna().values)
+        ax.errorbar(m, i + dy, xerr=[[m - lo], [hi - m]], color=ec, marker=mk, mfc=fc, mec=ec, mew=0.9,
+                    ms=4.0, elinewidth=0.7, capsize=0, zorder=3, label=lab if i == 0 else None)
+ax.axvline(0.5, color=INK, lw=0.8, ls=":", zorder=1)
+ax.set_yticks(range(len(order)))
+ax.set_yticklabels([XTL[XT.index(f)] + "%" for f in order])
+ax.invert_yaxis()
+ax.set_ylabel("Labelled training data")
+ax.set_xlabel("Pairwise accuracy (GRU, LP-FT)")
+ax.set_xlim(0.49, 0.66)
+ax.set_xticks([0.50, 0.55, 0.60, 0.65])
+ax.grid(axis="y", visible=False)
+ax.set_title("What carries it", loc="left")
+ax.legend(loc="upper center", bbox_to_anchor=(0.42, -0.19), ncol=1, fontsize=6.3, handlelength=1.2,
+          labelspacing=0.25)
+panel_label(ax, "(c)", -0.38)
+
 save(fig, "fig6_identification")
 print("done")
